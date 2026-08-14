@@ -1,0 +1,177 @@
+@import "tailwindcss";
+
+:root {
+  /* Brand core */
+  --color-navy-900: #0e2038;
+  --color-navy-700: #122c4a;
+  --color-navy-500: #1f3f63;
+  --color-green-600: #2e8f41;
+  --color-green-500: #3daa4e;
+  --color-green-300: #7ed88a;
+
+  /* Neutrals */
+  --color-paper: #f7faf9;
+  --color-white: #ffffff;
+  --color-ink-900: #111411;
+  --color-ink-600: #4b564f;
+  --color-line: #e3e8e5;
+
+  /* Overlay / cinematic scenes */
+  --shade-tint: 14, 32, 56;
+  --scrim-dark: rgba(14, 32, 56, 0.55);
+
+  /* Semantic */
+  --color-success: #2e8f41;
+  --color-warning: #d98e2a;
+  --color-danger: #c4432e;
+
+  /* Type scale */
+  --fs-hero: clamp(2.75rem, 4vw + 1.5rem, 6.5rem);
+  --fs-h1: clamp(2.25rem, 2.2vw + 1.2rem, 3.5rem);
+  --fs-h2: clamp(1.5rem, 1.2vw + 1rem, 2.25rem);
+  --fs-h3: 1.25rem;
+  --fs-body-lg: 1.125rem;
+  --fs-body: 1rem;
+  --fs-small: 0.875rem;
+  --lh-tight: 1.05;
+  --lh-snug: 1.2;
+  --lh-normal: 1.5;
+  --lh-relaxed: 1.7;
+
+  /* Spacing */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+  --space-7: 48px;
+  --space-8: 64px;
+  --space-9: 96px;
+  --space-10: 128px;
+
+  --radius-sm: 8px;
+  --radius-md: 16px;
+  --radius-lg: 24px;
+  --radius-pill: 999px;
+
+  --shadow-card: 0 12px 32px rgba(14, 32, 56, 0.1);
+  --shadow-card-hover: 0 20px 48px rgba(14, 32, 56, 0.16);
+  --shadow-button: 0 10px 24px rgba(46, 143, 65, 0.28);
+
+  --ease-cinematic: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-standard: cubic-bezier(0.4, 0, 0.2, 1);
+  --dur-fast: 180ms;
+  --dur-normal: 320ms;
+  --dur-slow: 640ms;
+
+  --font-body: var(--font-inter);
+  --font-display: var(--font-manrope);
+}
+
+@theme inline {
+  --color-navy-900: var(--color-navy-900);
+  --color-navy-700: var(--color-navy-700);
+  --color-navy-500: var(--color-navy-500);
+  --color-green-600: var(--color-green-600);
+  --color-green-500: var(--color-green-500);
+  --color-green-300: var(--color-green-300);
+  --color-paper: var(--color-paper);
+  --color-ink-900: var(--color-ink-900);
+  --color-ink-600: var(--color-ink-600);
+  --color-line: var(--color-line);
+  --font-sans: var(--font-body);
+  --font-display: var(--font-display);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink-900);
+  font-family: var(--font-body), system-ui, sans-serif;
+  line-height: var(--lh-normal);
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-green-500);
+  outline-offset: 2px;
+}
+
+.container-page {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding-inline: clamp(20px, 5vw, 64px);
+}
+
+.section-pad {
+  padding-block: var(--space-7);
+}
+@media (min-width: 900px) {
+  .section-pad {
+    padding-block: var(--space-9);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.cinema-scroll {
+  position: relative;
+  height: calc(100vh + 4200px);
+}
+@media (max-width: 640px) {
+  .cinema-scroll {
+    height: calc(100vh + 2600px);
+  }
+}
+
+.stage {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  min-height: 640px;
+  overflow: hidden;
+  isolation: isolate;
+  background: var(--color-navy-900);
+}
+
+.scene-layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform, opacity, filter;
+}
+
+@keyframes whatsapp-pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+.whatsapp-bubble {
+  animation: whatsapp-pulse 4s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .whatsapp-bubble {
+    animation: none;
+  }
+}
+
+.line-clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
