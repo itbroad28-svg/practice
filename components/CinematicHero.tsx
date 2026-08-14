@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Button from "./Button";
 import PlaceholderImage from "./PlaceholderImage";
+import PainPointIllustration from "./PainPointIllustration";
 import { clamp, lerp, segmentInOut, smoothstep } from "@/lib/motion-helpers";
 import { services } from "@/lib/services";
 
@@ -48,6 +49,7 @@ export default function CinematicHero() {
     const STAGE_END = window.innerWidth <= 640 ? 2600 : 4200;
 
     function update() {
+      rafPending = false;
       targetScroll = getScrollDistance();
       if (!initialized || reduceMotion.matches) {
         smoothScroll = targetScroll;
@@ -63,7 +65,9 @@ export default function CinematicHero() {
       const s1exit = smoothstep(0, 620, smoothScroll);
       const s2 = segmentInOut(smoothScroll, 520, 900, 1500, 1820);
       const s3Enter = Math.pow(smoothstep(1820, 2700, smoothScroll), 1.5);
-      const s3Controls = smoothstep(2500, 2820, smoothScroll);
+      const s3Exit = smoothstep(2820, 3200, smoothScroll);
+      const s3Visible = s3Enter * (1 - s3Exit);
+      const s3Controls = smoothstep(2500, 2820, smoothScroll) * (1 - s3Exit);
       const s4 = segmentInOut(smoothScroll, 2900, 3300, 3900, STAGE_END);
       const progress = clamp(smoothScroll / STAGE_END);
 
@@ -88,8 +92,8 @@ export default function CinematicHero() {
       root.setProperty("--scene2-shade-bottom", (s2.active * 0.5).toFixed(3));
 
       root.setProperty("--scene3-x", `${(1 - s3Enter) * 340}vw`);
-      root.setProperty("--scene3-opacity", s3Enter > 0.01 ? "1" : "0");
-      root.setProperty("--scene3-visibility", s3Enter > 0.01 ? "visible" : "hidden");
+      root.setProperty("--scene3-opacity", s3Visible.toFixed(3));
+      root.setProperty("--scene3-visibility", s3Visible > 0.01 ? "visible" : "hidden");
       root.setProperty("--scene3-controls-opacity", s3Controls.toFixed(3));
       root.setProperty("--scene3-controls-events", s3Controls > 0.98 ? "auto" : "none");
 
@@ -180,11 +184,22 @@ export default function CinematicHero() {
             filter: "brightness(var(--hero-bg-brightness, 1))",
           }}
         >
-          <PlaceholderImage
-            label="Gentle physiotherapy motion — hero footage"
-            tone="navy"
+          <div
             className="h-full w-full"
-          />
+            style={{ background: "radial-gradient(circle at 30% 20%, #1F3F63 0%, #0E2038 55%, #081527 100%)" }}
+          >
+            <svg
+              aria-hidden="true"
+              viewBox="0 0 1440 900"
+              className="h-full w-full opacity-30"
+              preserveAspectRatio="xMidYMid slice"
+            >
+              <circle cx="1100" cy="240" r="260" stroke="#3DAA4E" strokeWidth="1.5" fill="none" opacity="0.5" />
+              <circle cx="1100" cy="240" r="180" stroke="#7ED88A" strokeWidth="1.5" fill="none" opacity="0.4" />
+              <circle cx="1100" cy="240" r="100" stroke="#ffffff" strokeWidth="1.5" fill="none" opacity="0.3" />
+              <circle cx="220" cy="700" r="220" stroke="#1F3F63" strokeWidth="1.5" fill="none" opacity="0.5" />
+            </svg>
+          </div>
           <div
             className="absolute inset-0"
             style={{
@@ -241,10 +256,10 @@ export default function CinematicHero() {
             className="absolute inset-0 flex items-end justify-end p-10"
             style={{ transform: "translate(var(--scene2-fg-x, 0), var(--scene2-fg-y, 0))" }}
           >
-            <PlaceholderImage
+            <PainPointIllustration
+              region="lowerBack"
               label="Therapist hands guiding a stretch"
-              tone="green"
-              className="h-2/3 w-1/2 rounded-[var(--radius-lg)]"
+              className="h-2/3 w-1/2 rounded-[var(--radius-lg)] shadow-2xl"
             />
           </div>
           <div
@@ -301,9 +316,9 @@ export default function CinematicHero() {
                   className="group shrink-0 rounded-[var(--radius-lg)] bg-white p-5 shadow-[var(--shadow-card)] transition-transform hover:-translate-y-1 hover:shadow-[var(--shadow-card-hover)]"
                   style={{ width: "min(82vw, 320px)" }}
                 >
-                  <PlaceholderImage
+                  <PainPointIllustration
+                    region={svc.region}
                     label={svc.imageQuery}
-                    tone="mixed"
                     className="mb-4 h-32 w-full rounded-[var(--radius-md)]"
                   />
                   <h3 className="text-[var(--fs-h3)] font-bold text-[var(--color-navy-700)]">

@@ -19,16 +19,21 @@ export default function PlaceholderImage({ label, className = "", tone = "mixed"
       role="img"
       aria-label={label}
     >
-      <svg
+      <div
         aria-hidden="true"
-        viewBox="0 0 64 64"
-        className="absolute h-16 w-16 opacity-25"
-        fill="none"
-      >
-        <rect x="24" y="4" width="16" height="56" rx="4" fill="white" />
-        <rect x="4" y="24" width="56" height="16" rx="4" fill="white" />
+        className="absolute inset-0 opacity-[0.07]"
+        style={{
+          backgroundImage:
+            "linear-gradient(white 1px, transparent 1px), linear-gradient(90deg, white 1px, transparent 1px)",
+          backgroundSize: "24px 24px",
+        }}
+      />
+      <svg aria-hidden="true" viewBox="0 0 48 48" className="absolute h-12 w-12 opacity-25" fill="none">
+        <rect x="3" y="8" width="42" height="32" rx="4" stroke="white" strokeWidth="2.5" />
+        <circle cx="16" cy="20" r="4" stroke="white" strokeWidth="2.5" />
+        <path d="M3 34 L17 22 L27 30 L34 22 L45 32" stroke="white" strokeWidth="2.5" strokeLinejoin="round" fill="none" />
       </svg>
-      <span className="relative px-4 text-center text-xs font-medium tracking-wide text-white/70">
+      <span className="absolute bottom-3 left-1/2 w-full -translate-x-1/2 px-4 text-center text-[11px] font-medium tracking-wide text-white/60">
         {label}
       </span>
     </div>

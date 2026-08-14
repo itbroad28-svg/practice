@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import PlaceholderImage from "@/components/PlaceholderImage";
+import StaffAvatar from "@/components/StaffAvatar";
 import Button from "@/components/Button";
 import { hours, site } from "@/lib/site";
+import { team } from "@/lib/team";
 
 export const metadata: Metadata = {
   title: "About Us",
@@ -105,6 +107,35 @@ export default function AboutPage() {
       </section>
 
       <section className="section-pad bg-white">
+        <div className="container-page">
+          <p className="text-center text-xs font-semibold uppercase tracking-[0.06em] text-[var(--color-green-600)]">
+            Our Team
+          </p>
+          <h2 className="mt-2 text-center font-display text-[var(--fs-h2)] font-bold text-[var(--color-navy-700)]">
+            Meet the therapists behind your recovery
+          </h2>
+          <p className="mx-auto mt-3 max-w-lg text-center text-sm text-[var(--color-ink-600)]">
+            Placeholder team profiles &mdash; replace with real staff photos and bios when available.
+          </p>
+          <div className="mt-10 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+            {team.map((member) => (
+              <div key={member.name} className="text-center">
+                <StaffAvatar seed={member.name} className="mx-auto h-32 w-32 rounded-full shadow-[var(--shadow-card)]" />
+                <h3 className="mt-4 text-[var(--fs-h3)] font-bold text-[var(--color-navy-700)]">
+                  {member.name}
+                </h3>
+                <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-green-600)]">
+                  {member.role}
+                </p>
+                <p className="mt-1 text-xs text-[var(--color-ink-600)]">{member.credentials}</p>
+                <p className="mt-3 text-sm text-[var(--color-ink-600)]">{member.bio}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="section-pad bg-[var(--color-paper)]">
         <div className="container-page">
           <h2 className="font-display text-[var(--fs-h2)] font-bold text-[var(--color-navy-700)]">
             Our Facility

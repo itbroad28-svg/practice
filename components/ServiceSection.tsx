@@ -1,5 +1,5 @@
 import type { Service } from "@/lib/services";
-import PlaceholderImage from "./PlaceholderImage";
+import PainPointIllustration from "./PainPointIllustration";
 import Button from "./Button";
 
 export default function ServiceSection({
@@ -21,11 +21,10 @@ export default function ServiceSection({
           reverse ? "md:[&>*:first-child]:order-2" : ""
         }`}
       >
-        <PlaceholderImage
+        <PainPointIllustration
+          region={service.region}
           label={service.imageQuery}
-          tone="mixed"
-          ratio="4/3"
-          className="rounded-[var(--radius-lg)] shadow-[var(--shadow-card)]"
+          className="aspect-[4/3] rounded-[var(--radius-lg)] shadow-[var(--shadow-card)]"
         />
 
         <div>

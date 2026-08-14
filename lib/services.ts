@@ -1,3 +1,15 @@
+export type PainRegion =
+  | "neck"
+  | "shoulder"
+  | "back"
+  | "lowerBack"
+  | "knee"
+  | "wrist"
+  | "elbow"
+  | "hip"
+  | "chest"
+  | "full";
+
 export type Service = {
   slug: string;
   name: string;
@@ -7,6 +19,7 @@ export type Service = {
   whatToExpect: string[];
   imageQuery: string;
   featuredOnHome: boolean;
+  region: PainRegion;
 };
 
 export const services: Service[] = [
@@ -20,6 +33,7 @@ export const services: Service[] = [
     whatToExpect: ["Personalized assessment", "Hands-on manual therapy", "Progressive strength program"],
     imageQuery: "physiotherapist treating sprain patient",
     featuredOnHome: false,
+    region: "wrist",
   },
   {
     slug: "back-neck-pain",
@@ -31,6 +45,7 @@ export const services: Service[] = [
     whatToExpect: ["Postural and movement assessment", "Manual therapy & mobilization", "Home exercise program"],
     imageQuery: "physiotherapy spine back pain treatment",
     featuredOnHome: true,
+    region: "lowerBack",
   },
   {
     slug: "arthritis-joint-pain",
@@ -42,6 +57,7 @@ export const services: Service[] = [
     whatToExpect: ["Joint mobility assessment", "Gentle manual therapy", "Low-impact strengthening plan"],
     imageQuery: "elderly patient joint mobility physiotherapy",
     featuredOnHome: true,
+    region: "knee",
   },
   {
     slug: "post-surgical-rehab",
@@ -53,6 +69,7 @@ export const services: Service[] = [
     whatToExpect: ["Surgeon-protocol aligned plan", "Staged mobility & strength work", "Progress tracking"],
     imageQuery: "post surgery rehabilitation physical therapy",
     featuredOnHome: true,
+    region: "hip",
   },
   {
     slug: "sports-injuries",
@@ -64,6 +81,7 @@ export const services: Service[] = [
     whatToExpect: ["Movement & performance screening", "Sport-specific rehab plan", "Return-to-play testing"],
     imageQuery: "sports injury physiotherapy athlete",
     featuredOnHome: true,
+    region: "knee",
   },
   {
     slug: "stroke-rehabilitation",
@@ -75,6 +93,7 @@ export const services: Service[] = [
     whatToExpect: ["Neurological assessment", "Task-specific retraining", "Family/caregiver guidance"],
     imageQuery: "stroke rehabilitation therapy session",
     featuredOnHome: true,
+    region: "full",
   },
   {
     slug: "respiratory-conditions",
@@ -86,6 +105,7 @@ export const services: Service[] = [
     whatToExpect: ["Breathing pattern assessment", "Airway clearance techniques", "Graded exercise tolerance plan"],
     imageQuery: "respiratory physiotherapy breathing exercise",
     featuredOnHome: false,
+    region: "chest",
   },
   {
     slug: "balance-coordination",
@@ -97,6 +117,7 @@ export const services: Service[] = [
     whatToExpect: ["Balance & fall-risk screening", "Progressive balance training", "Home safety guidance"],
     imageQuery: "balance training physiotherapy elderly",
     featuredOnHome: false,
+    region: "full",
   },
   {
     slug: "headaches-migraines",
@@ -108,6 +129,7 @@ export const services: Service[] = [
     whatToExpect: ["Cervical & postural assessment", "Manual therapy for neck tension", "Ergonomic advice"],
     imageQuery: "physiotherapy neck headache treatment",
     featuredOnHome: false,
+    region: "neck",
   },
   {
     slug: "chronic-pain",
@@ -119,6 +141,7 @@ export const services: Service[] = [
     whatToExpect: ["Pain & function assessment", "Graded movement therapy", "Self-management strategies"],
     imageQuery: "chronic pain management physiotherapy",
     featuredOnHome: true,
+    region: "full",
   },
   {
     slug: "neurological-conditions",
@@ -130,6 +153,7 @@ export const services: Service[] = [
     whatToExpect: ["Individualized neuro assessment", "Function-focused therapy plan", "Ongoing progress reviews"],
     imageQuery: "neurological rehabilitation therapy patient",
     featuredOnHome: false,
+    region: "full",
   },
   {
     slug: "soft-tissue-injuries",
@@ -141,6 +165,7 @@ export const services: Service[] = [
     whatToExpect: ["Tissue-specific assessment", "Manual therapy & modalities", "Graded loading program"],
     imageQuery: "soft tissue massage therapy treatment",
     featuredOnHome: false,
+    region: "elbow",
   },
   {
     slug: "postural-alignment",
@@ -152,6 +177,7 @@ export const services: Service[] = [
     whatToExpect: ["Full postural assessment", "Corrective exercise plan", "Workstation/lifestyle guidance"],
     imageQuery: "posture correction physiotherapy exercise",
     featuredOnHome: false,
+    region: "back",
   },
 ];
 
