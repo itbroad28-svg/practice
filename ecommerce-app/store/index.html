@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Apna Bazaar — Online Shopping</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== SPLASH SCREEN ===== -->
+  <div id="splashScreen" class="splash hidden">
+    <div class="splash-inner">
+      <div class="splash-logo" id="splashLogo">🛍️</div>
+      <h1 class="splash-title" id="splashTitle">Apna Bazaar</h1>
+      <p class="splash-tagline" id="splashTagline">Pakistan ki sab se tez online shopping</p>
+      <div class="splash-product" id="splashProductBox"></div>
+      <div class="splash-loader"><span></span></div>
+    </div>
+  </div>
+
+  <!-- ===== TOP PROMO STRIP ===== -->
+  <div class="promo-strip" id="promoStrip"></div>
+
+  <!-- ===== HEADER ===== -->
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="/" class="logo" id="siteLogo">
+        <span class="logo-mark" id="logoMark">🛍️</span>
+        <span class="logo-text" id="logoText">Apna <b>Bazaar</b></span>
+      </a>
+
+      <div class="search-wrap">
+        <svg class="search-icon" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="2"/><path d="m20 20-3.5-3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        <input type="text" id="searchInput" placeholder="Products dhoondein..." />
+      </div>
+
+      <button class="cart-btn" id="openCart" aria-label="Cart kholein">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M3 4h2l2.2 11.2a2 2 0 0 0 2 1.6h7.7a2 2 0 0 0 2-1.6L21 8H6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="20.5" r="1.4" fill="currentColor"/><circle cx="17.5" cy="20.5" r="1.4" fill="currentColor"/></svg>
+        <span class="cart-count" id="cartCount">0</span>
+      </button>
+    </div>
+
+    <!-- ===== CATEGORY STRIP ===== -->
+    <div class="category-strip" id="categoryStrip"></div>
+  </header>
+
+  <!-- ===== PAGE BODY ===== -->
+  <main class="container">
+    <div class="section-head">
+      <div>
+        <h2 id="sectionTitle">Aaj ki Deals</h2>
+        <p class="section-sub" id="resultCount"></p>
+      </div>
+      <select id="sortSelect" class="sort-select">
+        <option value="new">Newest</option>
+        <option value="discount">Biggest Discount</option>
+        <option value="low">Price: Low to High</option>
+        <option value="high">Price: High to Low</option>
+      </select>
+    </div>
+
+    <div id="productGrid" class="grid"></div>
+  </main>
+
+  <!-- ===== FOOTER ===== -->
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <div class="footer-col">
+        <h4 id="footerSiteName">Apna Bazaar</h4>
+        <p id="footerAbout"></p>
+        <div class="footer-social" id="footerSocial"></div>
+      </div>
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <p id="footerPhone"></p>
+        <p id="footerEmail"></p>
+        <p id="footerAddress"></p>
+      </div>
+    </div>
+    <p class="footer-copy">© <span id="year"></span> <span id="copyrightText">Apna Bazaar — Sab kuch ek hi jagah.</span></p>
+  </footer>
+
+  <!-- ===== PRODUCT DETAIL MODAL ===== -->
+  <div id="detailModal" class="modal hidden">
+    <div class="modal-box detail-box">
+      <span class="close-btn" id="closeDetail">&times;</span>
+      <div id="detailContent"></div>
+    </div>
+  </div>
+
+  <!-- ===== CART DRAWER ===== -->
+  <div id="cartOverlay" class="overlay hidden"></div>
+  <aside id="cartDrawer" class="cart-drawer hidden">
+    <div class="cart-drawer-head">
+      <h3>Aapka Cart</h3>
+      <button class="icon-btn" id="closeCart">&times;</button>
+    </div>
+    <div id="cartItems" class="cart-items"></div>
+    <div class="cart-drawer-foot">
+      <div class="cart-total-row">
+        <span>Subtotal</span>
+        <strong id="cartSubtotal">Rs. 0</strong>
+      </div>
+      <button class="btn-accent btn-block" id="checkoutBtn" disabled>Checkout Karein</button>
+    </div>
+  </aside>
+
+  <!-- ===== CHECKOUT MODAL ===== -->
+  <div id="checkoutModal" class="modal hidden">
+    <div class="modal-box">
+      <span class="close-btn" id="closeCheckout">&times;</span>
+      <h3>Order Details</h3>
+      <div id="checkoutSummary" class="checkout-summary"></div>
+
+      <form id="checkoutForm">
+        <label>Aapka Naam
+          <input type="text" name="buyerName" required placeholder="Full name" />
+        </label>
+
+        <label>Phone Number
+          <input type="tel" name="phone" required placeholder="03xx-xxxxxxx" />
+        </label>
+
+        <label>Address
+          <textarea name="address" rows="2" required placeholder="Delivery address"></textarea>
+        </label>
+
+        <button type="submit" class="btn-accent btn-block">Order Confirm Karein</button>
+        <p id="checkoutMsg" class="msg"></p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== TOAST ===== -->
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
