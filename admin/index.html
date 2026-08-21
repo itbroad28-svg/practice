@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Admin Dashboard — Apna Bazaar</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header class="topbar">
+    <h1>🛠️ <span>Apna Bazaar</span> Admin</h1>
+    <nav>
+      <button class="tab-btn active" data-tab="add-product">Product Upload</button>
+      <button class="tab-btn" data-tab="products">Sare Products</button>
+      <button class="tab-btn" data-tab="orders">Orders</button>
+    </nav>
+  </header>
+
+  <main class="container">
+
+    <!-- ===== ADD PRODUCT ===== -->
+    <section id="add-product" class="tab-section active">
+      <h2>Naya Product Upload Karein</h2>
+      <form id="productForm" class="card form-card">
+        <label>Product Name
+          <input type="text" name="name" required placeholder="Masalan: Running Shoes" />
+        </label>
+
+        <label>Regular Price (Rs.)
+          <input type="number" name="price" required min="0" placeholder="Masalan: 2500" />
+        </label>
+
+        <label>Description
+          <textarea name="description" rows="3" placeholder="Product ki tafseel likhein"></textarea>
+        </label>
+
+        <label>Product Image
+          <input type="file" name="image" accept="image/*" required id="imageInput" />
+        </label>
+        <img id="imagePreview" class="image-preview hidden" alt="Preview" />
+
+        <label>Stock (kitne piece available hain)
+          <input type="number" name="stock" min="0" value="50" />
+        </label>
+
+        <div class="rating-box">
+          <label>Rating (0-5)
+            <input type="number" name="rating" min="0" max="5" step="0.1" value="5" />
+          </label>
+          <label>Reviews Count
+            <input type="number" name="numReviews" min="0" value="0" />
+          </label>
+        </div>
+
+        <label class="checkbox-label">
+          <input type="checkbox" name="isFeatured" />
+          ⭐ Homepage Splash/Hero par dikhaayein (Featured)
+        </label>
+
+        <div class="discount-box">
+          <p class="discount-box-title">🏷️ Discount / Offer (optional)</p>
+          <label>Discount Percentage (%)
+            <input type="number" name="discountPercent" min="0" max="95" placeholder="Masalan: 25" />
+          </label>
+          <label>Offer Kab Tak Chalega (khaali chorein agar hamesha ke liye ho)
+            <input type="datetime-local" name="discountEndsAt" />
+          </label>
+        </div>
+
+        <button type="submit" class="btn-primary">Upload Product</button>
+        <p id="formMsg" class="msg"></p>
+      </form>
+    </section>
+
+    <!-- ===== ALL PRODUCTS ===== -->
+    <section id="products" class="tab-section">
+      <h2>Sare Products</h2>
+      <p id="featuredCount" class="featured-count"></p>
+      <div id="productGrid" class="grid"></div>
+    </section>
+
+    <!-- ===== ORDERS ===== -->
+    <section id="orders" class="tab-section">
+      <h2>Customer Orders</h2>
+      <div id="ordersList" class="orders-list"></div>
+    </section>
+
+  </main>
+
+  <!-- ===== EDIT DISCOUNT MODAL ===== -->
+  <div id="editModal" class="modal hidden">
+    <div class="modal-box">
+      <span class="close-btn" id="closeEditModal">&times;</span>
+      <h3>Product Update Karein</h3>
+      <form id="editForm">
+        <input type="hidden" name="productId" id="editProductId" />
+        <label class="checkbox-label">
+          <input type="checkbox" name="isFeatured" id="editIsFeatured" />
+          ⭐ Homepage Splash/Hero par dikhaayein (Featured, max 6)
+        </label>
+        <label>Discount Percentage (%)
+          <input type="number" name="discountPercent" id="editDiscountPercent" min="0" max="95" />
+        </label>
+        <label>Offer Kab Tak Chalega
+          <input type="datetime-local" name="discountEndsAt" id="editDiscountEndsAt" />
+        </label>
+        <button type="submit" class="btn-primary">Save Karein</button>
+        <button type="button" class="btn-outline" id="removeDiscountBtn">Discount Hataayein</button>
+        <p id="editMsg" class="msg"></p>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
