@@ -1,0 +1,597 @@
+// Nexora AI Studio — Prisma schema
+//
+// Phase 1 implements endpoints against User, Session, Website and
+// WebsiteSetting only. The remaining models are scaffolded now (per the
+// product spec's full data model) so later phases can build on top of the
+// schema without a disruptive re-architecture / destructive migration.
+//
+// Field sets on the "future phase" models are intentionally minimal-but-typed
+// rather than exhaustive — they exist to establish relations and shape, and
+// will be extended as each phase is implemented.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ─────────────────────────────────────────────
+// Phase 1 — Auth & core
+// ─────────────────────────────────────────────
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+model User {
+  id       String   @id @default(cuid())
+  email    String   @unique
+  password String // bcrypt hash — never store plaintext
+  name     String?
+  role     UserRole @default(USER)
+
+  emailVerified          Boolean   @default(false)
+  emailVerificationToken String?   @unique
+  passwordResetToken     String?   @unique
+  passwordResetExpires   DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions         Session[]
+  websites         Website[]
+  googleConnection GoogleConnection?
+  aiProjects       AIProject[]
+  aiUsage          AIUsage[]
+  videoProjects    VideoProject[]
+  reports          Report[]
+  notifications    Notification[]
+  subscription     Subscription?
+  payments         Payment[]
+  usageLimits      UsageLimit[]
+
+  @@index([email])
+}
+
+// Stores refresh tokens (hashed), never the raw token.
+model Session {
+  id           String   @id @default(cuid())
+  userId       String
+  refreshToken String   @unique // hashed refresh token
+  userAgent    String?
+  ipAddress    String?
+  revoked      Boolean  @default(false)
+  expiresAt    DateTime
+  createdAt    DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+enum WebsiteStatus {
+  ACTIVE
+  PAUSED
+  ARCHIVED
+}
+
+model Website {
+  id         String        @id @default(cuid())
+  userId     String
+  name       String
+  domain     String
+  niche      String?
+  language   String?
+  country    String?
+  sitemapUrl String?
+  status     WebsiteStatus @default(ACTIVE)
+  createdAt  DateTime      @default(now())
+  updatedAt  DateTime      @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  settings                WebsiteSetting?
+  googleConnection        GoogleConnection?
+  searchConsoleProperty   SearchConsoleProperty?
+  analyticsProperty       AnalyticsProperty?
+  pages                   Page[]
+  crawls                  Crawl[]
+  seoAudits               SEOAudit[]
+  keywords                Keyword[]
+  searchConsoleDaily      SearchConsoleDaily[]
+  searchConsoleQueries    SearchConsoleQuery[]
+  searchConsolePages      SearchConsolePage[]
+  analyticsDaily          AnalyticsDaily[]
+  sitemaps                Sitemap[]
+  seoOpportunities        SEOOpportunity[]
+  aiProjects              AIProject[]
+  videoProjects           VideoProject[]
+  generatedFiles          GeneratedFile[]
+  reports                 Report[]
+
+  @@index([userId])
+  @@index([domain])
+}
+
+model WebsiteSetting {
+  id        String   @id @default(cuid())
+  websiteId String   @unique
+  crawlFrequency String  @default("weekly") // daily | weekly | monthly
+  autoAudit      Boolean @default(true)
+  notifyOnIssues Boolean @default(true)
+  timezone       String  @default("UTC")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+}
+
+// ─────────────────────────────────────────────
+// Phase 2 — Google integration (scaffolding only)
+// ─────────────────────────────────────────────
+
+model GoogleConnection {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  websiteId    String?  @unique
+  accessToken  String // encrypted at rest in later phase
+  refreshToken String // encrypted at rest in later phase
+  scope        String?
+  expiresAt    DateTime?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  website Website? @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model SearchConsoleProperty {
+  id           String   @id @default(cuid())
+  websiteId    String   @unique
+  siteUrl      String
+  permissionLevel String?
+  verified     Boolean  @default(false)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+}
+
+model AnalyticsProperty {
+  id          String   @id @default(cuid())
+  websiteId   String   @unique
+  propertyId  String
+  measurementId String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+}
+
+// ─────────────────────────────────────────────
+// Phase 3 — Crawling & pages (scaffolding only)
+// ─────────────────────────────────────────────
+
+model Page {
+  id         String   @id @default(cuid())
+  websiteId  String
+  url        String
+  title      String?
+  statusCode Int?
+  wordCount  Int?
+  lastCrawledAt DateTime?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  website      Website        @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  crawlResults CrawlResult[]
+  seoIssues    SEOIssue[]
+  internalLinksFrom InternalLink[] @relation("InternalLinkSource")
+  internalLinksTo   InternalLink[] @relation("InternalLinkTarget")
+
+  @@index([websiteId])
+  @@unique([websiteId, url])
+}
+
+enum CrawlStatus {
+  PENDING
+  RUNNING
+  COMPLETED
+  FAILED
+}
+
+model Crawl {
+  id          String      @id @default(cuid())
+  websiteId   String
+  status      CrawlStatus @default(PENDING)
+  pagesFound  Int         @default(0)
+  startedAt   DateTime?
+  finishedAt  DateTime?
+  createdAt   DateTime    @default(now())
+
+  website      Website       @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  crawlResults CrawlResult[]
+
+  @@index([websiteId])
+}
+
+model CrawlResult {
+  id        String   @id @default(cuid())
+  crawlId   String
+  pageId    String?
+  url       String
+  statusCode Int?
+  errors    Json?
+  createdAt DateTime @default(now())
+
+  crawl Crawl @relation(fields: [crawlId], references: [id], onDelete: Cascade)
+  page  Page? @relation(fields: [pageId], references: [id], onDelete: SetNull)
+
+  @@index([crawlId])
+  @@index([pageId])
+}
+
+// ─────────────────────────────────────────────
+// Phase 4 — SEO audits (scaffolding only)
+// ─────────────────────────────────────────────
+
+model SEOAudit {
+  id        String   @id @default(cuid())
+  websiteId String
+  score     Int?
+  summary   Json?
+  createdAt DateTime @default(now())
+
+  website Website    @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  issues  SEOIssue[]
+
+  @@index([websiteId])
+}
+
+enum SEOIssueSeverity {
+  LOW
+  MEDIUM
+  HIGH
+  CRITICAL
+}
+
+model SEOIssue {
+  id        String           @id @default(cuid())
+  auditId   String
+  pageId    String?
+  type      String
+  severity  SEOIssueSeverity @default(MEDIUM)
+  message   String
+  resolved  Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  audit SEOAudit @relation(fields: [auditId], references: [id], onDelete: Cascade)
+  page  Page?    @relation(fields: [pageId], references: [id], onDelete: SetNull)
+
+  @@index([auditId])
+  @@index([pageId])
+}
+
+model Keyword {
+  id        String   @id @default(cuid())
+  websiteId String
+  term      String
+  volume    Int?
+  difficulty Int?
+  createdAt DateTime @default(now())
+
+  website  Website          @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+  rankings KeywordRanking[]
+
+  @@index([websiteId])
+  @@unique([websiteId, term])
+}
+
+model KeywordRanking {
+  id        String   @id @default(cuid())
+  keywordId String
+  position  Int?
+  url       String?
+  checkedAt DateTime @default(now())
+
+  keyword Keyword @relation(fields: [keywordId], references: [id], onDelete: Cascade)
+
+  @@index([keywordId])
+}
+
+// ─────────────────────────────────────────────
+// Search Console / Analytics data (scaffolding only)
+// ─────────────────────────────────────────────
+
+model SearchConsoleDaily {
+  id        String   @id @default(cuid())
+  websiteId String
+  date      DateTime
+  clicks    Int      @default(0)
+  impressions Int    @default(0)
+  ctr       Float    @default(0)
+  position  Float    @default(0)
+  createdAt DateTime @default(now())
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@index([websiteId])
+  @@unique([websiteId, date])
+}
+
+model SearchConsoleQuery {
+  id        String   @id @default(cuid())
+  websiteId String
+  query     String
+  clicks    Int      @default(0)
+  impressions Int    @default(0)
+  ctr       Float    @default(0)
+  position  Float    @default(0)
+  date      DateTime
+  createdAt DateTime @default(now())
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@index([websiteId])
+}
+
+model SearchConsolePage {
+  id        String   @id @default(cuid())
+  websiteId String
+  url       String
+  clicks    Int      @default(0)
+  impressions Int    @default(0)
+  ctr       Float    @default(0)
+  position  Float    @default(0)
+  date      DateTime
+  createdAt DateTime @default(now())
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@index([websiteId])
+}
+
+model AnalyticsDaily {
+  id        String   @id @default(cuid())
+  websiteId String
+  date      DateTime
+  sessions  Int      @default(0)
+  users     Int      @default(0)
+  pageviews Int      @default(0)
+  bounceRate Float   @default(0)
+  createdAt DateTime @default(now())
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@index([websiteId])
+  @@unique([websiteId, date])
+}
+
+model Sitemap {
+  id        String   @id @default(cuid())
+  websiteId String
+  url       String
+  urlCount  Int?
+  lastFetchedAt DateTime?
+  createdAt DateTime @default(now())
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@index([websiteId])
+}
+
+model InternalLink {
+  id           String   @id @default(cuid())
+  sourcePageId String
+  targetPageId String
+  anchorText   String?
+  createdAt    DateTime @default(now())
+
+  sourcePage Page @relation("InternalLinkSource", fields: [sourcePageId], references: [id], onDelete: Cascade)
+  targetPage Page @relation("InternalLinkTarget", fields: [targetPageId], references: [id], onDelete: Cascade)
+
+  @@index([sourcePageId])
+  @@index([targetPageId])
+}
+
+model SEOOpportunity {
+  id          String   @id @default(cuid())
+  websiteId   String
+  type        String
+  title       String
+  description String?
+  impact      String? // low | medium | high
+  createdAt   DateTime @default(now())
+
+  website Website @relation(fields: [websiteId], references: [id], onDelete: Cascade)
+
+  @@index([websiteId])
+}
+
+// ─────────────────────────────────────────────
+// AI builder (scaffolding only)
+// ─────────────────────────────────────────────
+
+model AIProject {
+  id        String   @id @default(cuid())
+  userId    String
+  websiteId String?
+  name      String
+  status    String   @default("draft")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  website Website?  @relation(fields: [websiteId], references: [id], onDelete: SetNull)
+  messages AIMessage[]
+
+  @@index([userId])
+  @@index([websiteId])
+}
+
+model AIMessage {
+  id        String   @id @default(cuid())
+  projectId String
+  role      String // user | assistant | system
+  content   String
+  createdAt DateTime @default(now())
+
+  project AIProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+model AIUsage {
+  id        String   @id @default(cuid())
+  userId    String
+  provider  String // openai | gemini | anthropic
+  model     String?
+  tokensUsed Int     @default(0)
+  cost      Float    @default(0)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+// ─────────────────────────────────────────────
+// Video generation (scaffolding only)
+// ─────────────────────────────────────────────
+
+model VideoProject {
+  id        String   @id @default(cuid())
+  userId    String
+  websiteId String?
+  title     String
+  status    String   @default("draft")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user    User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  website Website?      @relation(fields: [websiteId], references: [id], onDelete: SetNull)
+  scenes  VideoScene[]
+
+  @@index([userId])
+  @@index([websiteId])
+}
+
+model VideoScene {
+  id        String   @id @default(cuid())
+  projectId String
+  order     Int      @default(0)
+  script    String?
+  assetUrl  String?
+  createdAt DateTime @default(now())
+
+  project VideoProject @relation(fields: [projectId], references: [id], onDelete: Cascade)
+
+  @@index([projectId])
+}
+
+model GeneratedFile {
+  id        String   @id @default(cuid())
+  websiteId String?
+  fileName  String
+  fileType  String?
+  url       String
+  createdAt DateTime @default(now())
+
+  website Website? @relation(fields: [websiteId], references: [id], onDelete: SetNull)
+
+  @@index([websiteId])
+}
+
+// ─────────────────────────────────────────────
+// Reporting / notifications / billing (scaffolding only)
+// ─────────────────────────────────────────────
+
+model Report {
+  id        String   @id @default(cuid())
+  userId    String
+  websiteId String?
+  type      String
+  fileUrl   String?
+  createdAt DateTime @default(now())
+
+  user    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  website Website? @relation(fields: [websiteId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([websiteId])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  type      String
+  title     String
+  message   String?
+  read      Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+enum SubscriptionPlan {
+  FREE
+  STARTER
+  PRO
+  AGENCY
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  TRIALING
+}
+
+model Subscription {
+  id        String             @id @default(cuid())
+  userId    String             @unique
+  plan      SubscriptionPlan   @default(FREE)
+  status    SubscriptionStatus @default(ACTIVE)
+  renewsAt  DateTime?
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id        String   @id @default(cuid())
+  userId    String
+  amount    Int // cents
+  currency  String   @default("usd")
+  status    String
+  provider  String? // stripe, etc.
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+}
+
+model UsageLimit {
+  id        String   @id @default(cuid())
+  userId    String
+  resource  String // e.g. "websites", "ai_tokens", "crawls"
+  limit     Int
+  used      Int      @default(0)
+  periodStart DateTime @default(now())
+  periodEnd   DateTime?
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@unique([userId, resource])
+}
