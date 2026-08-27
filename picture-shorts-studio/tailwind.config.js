@@ -1,0 +1,70 @@
+/** @type {import('tailwindcss').Config} */
+export default {
+  content: ['./index.html', './src/**/*.{js,ts,jsx,tsx}'],
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        base: {
+          950: '#08090d',
+          900: '#0d0f16',
+          850: '#12141d',
+          800: '#171a25',
+          750: '#1c2030',
+          700: '#232838',
+          600: '#2e3448',
+          500: '#3d4459',
+          400: '#5a6178',
+          300: '#7d8399',
+          200: '#a8adc0',
+          100: '#d4d7e2',
+          50: '#eef0f5',
+        },
+        brand: {
+          50: '#f2f0ff',
+          100: '#e6e2ff',
+          200: '#c9c0ff',
+          300: '#a898ff',
+          400: '#8b6bff',
+          500: '#7c4dff',
+          600: '#6c2bff',
+          700: '#5a1fe0',
+          800: '#4818b3',
+          900: '#391590',
+        },
+        accent: {
+          teal: '#2dd4bf',
+          pink: '#f472b6',
+          amber: '#fbbf24',
+          rose: '#fb7185',
+          sky: '#38bdf8',
+        },
+        success: '#22c55e',
+        warning: '#f59e0b',
+        danger: '#ef4444',
+        info: '#38bdf8',
+      },
+      fontFamily: {
+        sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+      },
+      boxShadow: {
+        card: '0 1px 2px 0 rgba(0,0,0,0.4), 0 0 0 1px rgba(255,255,255,0.03)',
+        glow: '0 0 0 1px rgba(124,77,255,0.4), 0 0 24px rgba(124,77,255,0.25)',
+        popover: '0 12px 32px -8px rgba(0,0,0,0.55), 0 0 0 1px rgba(255,255,255,0.06)',
+      },
+      animation: {
+        'fade-in': 'fadeIn 0.2s ease-out',
+        'slide-up': 'slideUp 0.25s ease-out',
+        'slide-in-right': 'slideInRight 0.25s ease-out',
+        shimmer: 'shimmer 1.6s infinite',
+      },
+      keyframes: {
+        fadeIn: { '0%': { opacity: 0 }, '100%': { opacity: 1 } },
+        slideUp: { '0%': { opacity: 0, transform: 'translateY(8px)' }, '100%': { opacity: 1, transform: 'translateY(0)' } },
+        slideInRight: { '0%': { opacity: 0, transform: 'translateX(16px)' }, '100%': { opacity: 1, transform: 'translateX(0)' } },
+        shimmer: { '0%': { backgroundPosition: '-400px 0' }, '100%': { backgroundPosition: '400px 0' } },
+      },
+    },
+  },
+  plugins: [],
+}

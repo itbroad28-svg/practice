@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    color-scheme: dark;
+  }
+  body {
+    @apply bg-base-950 text-base-100 antialiased;
+    font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  }
+  ::selection {
+    @apply bg-brand-500/40 text-white;
+  }
+  * {
+    scrollbar-color: #2e3448 transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: #2e3448;
+    border-radius: 8px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: #3d4459;
+  }
+  :focus-visible {
+    outline: 2px solid #7c4dff;
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-base-700/60 bg-base-850 shadow-card;
+  }
+  .input {
+    @apply w-full rounded-lg border border-base-700 bg-base-800 px-3 py-2 text-sm text-base-50 placeholder:text-base-400 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/30;
+  }
+  .skeleton {
+    @apply relative overflow-hidden bg-base-800 bg-[linear-gradient(90deg,rgba(255,255,255,0)_0,rgba(255,255,255,0.06)_20%,rgba(255,255,255,0.12)_60%,rgba(255,255,255,0))] bg-[length:400px_100%] animate-shimmer;
+  }
+}
