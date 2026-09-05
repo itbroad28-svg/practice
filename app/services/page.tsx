@@ -1,58 +1,55 @@
 import type { Metadata } from "next";
-import PlaceholderImage from "@/components/PlaceholderImage";
-import ServicesJumpNav from "@/components/ServicesJumpNav";
-import ServiceSection from "@/components/ServiceSection";
+import PageHero from "@/components/PageHero";
+import ServicesDeck from "@/components/home/ServicesDeck";
+import ServiceTileGrid from "@/components/ServiceTileGrid";
 import Button from "@/components/Button";
-import { services } from "@/lib/services";
+import { site } from "@/lib/site";
+import { getServices } from "@/lib/services";
 
 export const metadata: Metadata = {
-  title: "Services — Comprehensive Physiotherapy & Rehabilitation",
+  title: "Services — Physiotherapy & Regenerative Rehabilitation",
   description:
-    "Explore Mediplex's full range of physiotherapy services: musculoskeletal, neurological, sports, post-surgical, and chronic pain rehabilitation in Rawalpindi.",
+    "Explore DocFit's six core services: chiropractic and manual therapy, pain care, wellness and posture, joint health, acupuncture and cupping, and sports and regenerative therapy.",
   alternates: { canonical: "/services" },
 };
 
-export default function ServicesPage() {
+export default async function ServicesPage() {
+  const services = await getServices();
   return (
     <>
-      <section className="relative flex min-h-[60vh] items-center overflow-hidden">
-        <PlaceholderImage
-          label="Clinic interior — services hero"
-          tone="navy"
-          className="absolute inset-0 h-full w-full"
-        />
-        <div
-          className="absolute inset-0"
-          style={{ background: "linear-gradient(180deg, rgba(14,32,56,0.6), rgba(14,32,56,0.75))" }}
-        />
-        <div className="container-page relative py-24 text-white">
-          <h1 className="max-w-3xl font-display text-[var(--fs-h1)] font-bold">
-            Comprehensive Physiotherapy &amp; Rehabilitation Services
-          </h1>
-          <p className="mt-4 max-w-xl text-[var(--fs-body-lg)] text-white/85">
-            We treat the full spectrum of musculoskeletal, neurological, and chronic conditions with
-            personalized, hands-on care.
-          </p>
+      <PageHero
+        eyebrow="What We Offer"
+        title="Six services built around how you actually recover"
+        lede="Every plan starts with an assessment — not a menu. Here's the full toolkit we draw from."
+      />
+
+      <ServicesDeck services={services} />
+
+      <section className="section-pad bg-white">
+        <div className="container-page">
+          <div className="mx-auto max-w-2xl text-center">
+            <p className="text-xs font-semibold uppercase tracking-[0.14em] text-[var(--clay-600)]">
+              At a Glance
+            </p>
+            <h2 className="mt-2 font-display text-[var(--fs-h2)] font-bold text-[var(--pine-800)]">
+              Tap any service for a quick look
+            </h2>
+          </div>
+          <div className="mt-10">
+            <ServiceTileGrid services={services} />
+          </div>
         </div>
       </section>
 
-      <ServicesJumpNav />
-
-      {services.map((service, i) => (
-        <ServiceSection key={service.slug} service={service} reverse={i % 2 === 1} tint={i % 2 === 1} />
-      ))}
-
-      <section className="bg-[var(--color-navy-700)] py-16 text-center text-white">
+      <section className="bg-[var(--pine-800)] py-16 text-center text-white">
         <div className="container-page">
-          <h2 className="font-display text-[var(--fs-h2)] font-bold">
-            Not sure which service you need?
-          </h2>
-          <p className="mt-2 text-white/70">Talk to our team &mdash; we&rsquo;ll point you in the right direction.</p>
+          <h2 className="font-display text-[var(--fs-h2)] font-bold">Not sure which service you need?</h2>
+          <p className="mt-2 text-white/70">Talk to our team — we&rsquo;ll point you in the right direction.</p>
           <div className="mt-6 flex flex-wrap items-center justify-center gap-4">
             <Button href="/contact" variant="primary">
               Book Now
             </Button>
-            <Button href="tel:+923151035979" variant="secondary" className="text-white">
+            <Button href={site.phoneHref} variant="glass" className="text-white">
               Call Now
             </Button>
           </div>

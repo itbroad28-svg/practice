@@ -6,9 +6,9 @@ type Props = {
 };
 
 const tones: Record<string, string> = {
-  navy: "linear-gradient(135deg, #0E2038 0%, #1F3F63 100%)",
-  green: "linear-gradient(135deg, #122C4A 0%, #2E8F41 100%)",
-  mixed: "linear-gradient(135deg, #0E2038 0%, #1F3F63 55%, #2E8F41 100%)",
+  navy: "linear-gradient(135deg, #101f1a 0%, #1f4438 100%)",
+  green: "linear-gradient(135deg, #16302a 0%, #336b56 100%)",
+  mixed: "linear-gradient(135deg, #101f1a 0%, #1f4438 55%, #c9a27a 100%)",
 };
 
 export default function PlaceholderImage({ label, className = "", tone = "mixed", ratio }: Props) {

@@ -4,6 +4,7 @@ import "./globals.css";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import WhatsAppBubble from "@/components/WhatsAppBubble";
+import MotionSystem from "@/components/MotionSystem";
 import { site } from "@/lib/site";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin"], weight: ["400", "500", "600", "700"] });
@@ -12,24 +13,24 @@ const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"], weight
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: `${site.name} | Physiotherapy & Rehabilitation in Rawalpindi`,
+    default: `${site.name} | Physiotherapy & Regenerative Rehabilitation in Islamabad`,
     template: `%s | ${site.name}`,
   },
   description:
-    "Mediplex Health Care Centre offers personalized, evidence-based physiotherapy and rehabilitation for musculoskeletal, neurological, and chronic conditions in Rawalpindi, Pakistan.",
+    "DocFit offers assessment-led, evidence-based physiotherapy and regenerative rehabilitation in F-8 Markaz, Islamabad — one clinician, every visit, no referral needed.",
   openGraph: {
     title: site.name,
-    description: "Personalized, evidence-based physiotherapy and rehabilitation in Rawalpindi.",
+    description: "Assessment-led physiotherapy and regenerative rehabilitation in Islamabad.",
     url: site.url,
     siteName: site.name,
-    images: ["/brand/logo.svg"],
+    images: ["/images/logo.jpg"],
     locale: "en_US",
     type: "website",
   },
   twitter: {
     card: "summary_large_image",
     title: site.name,
-    description: "Personalized, evidence-based physiotherapy and rehabilitation in Rawalpindi.",
+    description: "Assessment-led physiotherapy and regenerative rehabilitation in Islamabad.",
   },
 };
 
@@ -37,24 +38,22 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "MedicalClinic",
   name: site.name,
-  image: `${site.url}/brand/logo.svg`,
+  image: `${site.url}/images/logo.jpg`,
   telephone: site.phone,
   email: site.email,
   address: {
     "@type": "PostalAddress",
-    streetAddress: "8-A Gulzar-e-Quaid Main Road, Gulzar e Quaid",
-    addressLocality: "Rawalpindi",
+    streetAddress: "Office # F9, 1st Floor, Kashif Plaza, F-8 Markaz",
+    addressLocality: "Islamabad",
     addressCountry: "PK",
   },
   url: site.url,
   openingHoursSpecification: [
-    { "@type": "OpeningHoursSpecification", dayOfWeek: "Saturday", opens: "09:00", closes: "23:00" },
-    { "@type": "OpeningHoursSpecification", dayOfWeek: "Sunday", opens: "12:00", closes: "23:00" },
     {
       "@type": "OpeningHoursSpecification",
-      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
-      opens: "09:00",
-      closes: "23:00",
+      dayOfWeek: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+      opens: "10:00",
+      closes: "20:00",
     },
   ],
 };
@@ -62,11 +61,16 @@ const jsonLd = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} ${manrope.variable} antialiased`}>
+      <body
+        className={`${inter.variable} ${manrope.variable} antialiased`}
+        style={{ background: "var(--paper)" }}
+      >
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
+        <MotionSystem />
+        <div className="grain" aria-hidden="true" />
         <Header />
         <main>{children}</main>
         <Footer />

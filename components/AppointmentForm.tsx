@@ -72,16 +72,16 @@ export default function AppointmentForm() {
 
   if (status === "success") {
     return (
-      <div className="rounded-[var(--radius-lg)] bg-[var(--color-green-300)]/20 p-8 text-center">
-        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-green-500)] text-white">
+      <div className="rounded-[var(--r-card)] bg-[var(--clay-300)]/25 p-8 text-center">
+        <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-[var(--pine-600)] text-white">
           <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="white" strokeWidth="3">
             <polyline points="20 6 9 17 4 12" />
           </svg>
         </div>
-        <h3 className="mt-4 text-[var(--fs-h3)] font-bold text-[var(--color-navy-700)]">
+        <h3 className="mt-4 text-[var(--fs-h3)] font-bold text-[var(--pine-800)]">
           We&rsquo;ve received your request
         </h3>
-        <p className="mt-2 text-sm text-[var(--color-ink-600)]">
+        <p className="mt-2 text-sm text-[var(--muted)]">
           We&rsquo;ll call you shortly to confirm your appointment.
         </p>
       </div>
@@ -113,7 +113,7 @@ export default function AppointmentForm() {
 
       <Field label="Preferred Service" name="service" required error={errors.service}>
         <select id="service" name="service" defaultValue={preselected} className="form-input">
-          <option value="">Select a condition&hellip;</option>
+          <option value="">Select a service&hellip;</option>
           {services.map((s) => (
             <option key={s.slug} value={s.slug}>
               {s.name}
@@ -144,7 +144,7 @@ export default function AppointmentForm() {
       </Field>
 
       {status === "error" && (
-        <p className="text-sm text-[var(--color-danger)]" role="alert">
+        <p className="text-sm text-[var(--signal)]" role="alert">
           {serverError} Please try again.
         </p>
       )}
@@ -152,7 +152,7 @@ export default function AppointmentForm() {
       <button
         type="submit"
         disabled={status === "loading"}
-        className="inline-flex w-full items-center justify-center rounded-[var(--radius-pill)] bg-[var(--color-green-500)] px-7 py-3.5 font-semibold text-white shadow-[var(--shadow-button)] transition hover:bg-[var(--color-green-600)] disabled:opacity-60"
+        className="magnetic inline-flex w-full items-center justify-center rounded-[var(--r-pill)] bg-[var(--pine-600)] px-7 py-3.5 font-semibold text-white shadow-[var(--shadow-button)] transition hover:bg-[var(--pine-700)] disabled:opacity-60"
       >
         {status === "loading" ? "Sending…" : "Request Appointment"}
       </button>
@@ -160,14 +160,19 @@ export default function AppointmentForm() {
       <style jsx global>{`
         .form-input {
           width: 100%;
-          border: 1.5px solid var(--color-line);
-          border-radius: var(--radius-sm);
+          border: 1.5px solid var(--line-strong);
+          border-radius: var(--r-card);
           padding: 12px 14px;
           font-size: var(--fs-body);
-          background: white;
+          background: rgba(255, 255, 255, 0.7);
+          transition: transform var(--t-fast) var(--ease-out), border-color var(--t-fast) var(--ease-out),
+            box-shadow var(--t-fast) var(--ease-out);
         }
         .form-input:focus {
-          border-color: var(--color-green-500);
+          border-color: var(--clay-500);
+          transform: translateY(-2px);
+          box-shadow: var(--shadow-card);
+          outline: none;
         }
       `}</style>
     </form>
@@ -189,12 +194,12 @@ function Field({
 }) {
   return (
     <div>
-      <label htmlFor={name} className="mb-1.5 block text-sm font-semibold text-[var(--color-ink-900)]">
-        {label} {required && <span className="text-[var(--color-danger)]">*</span>}
+      <label htmlFor={name} className="mb-1.5 block text-sm font-semibold text-[var(--ink)]">
+        {label} {required && <span className="text-[var(--signal)]">*</span>}
       </label>
       {children}
       {error && (
-        <p id={`${name}-error`} className="mt-1 text-xs text-[var(--color-danger)]" role="alert">
+        <p id={`${name}-error`} className="mt-1 text-xs text-[var(--signal)]" role="alert">
           {error}
         </p>
       )}

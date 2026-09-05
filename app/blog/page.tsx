@@ -1,18 +1,20 @@
 import type { Metadata } from "next";
-import { getSanityClient, sanityConfigured } from "@/lib/sanity/client";
+import { getSanityClient } from "@/lib/sanity/client";
 import { allPostsQuery, type SanityPostListItem } from "@/lib/sanity/queries";
-import PostCard from "@/components/blog/PostCard";
+import { blogSeed } from "@/lib/blog-seed";
+import PostCard, { type BlogListItem } from "@/components/blog/PostCard";
+import PageHero from "@/components/PageHero";
 
 export const revalidate = 60;
 
 export const metadata: Metadata = {
-  title: "Blog — Health & Recovery Insights",
+  title: "Blog — Recovery & Movement Insights",
   description:
-    "Articles on physiotherapy, rehabilitation, and movement health from the Mediplex Health Care Centre team.",
+    "Practical, evidence-based articles on physiotherapy, injury prevention, and movement health from the DocFit team in Islamabad.",
   alternates: { canonical: "/blog" },
 };
 
-async function getPosts(): Promise<SanityPostListItem[]> {
+async function getSanityPosts(): Promise<SanityPostListItem[]> {
   const client = getSanityClient();
   if (!client) return [];
   try {
@@ -23,42 +25,43 @@ async function getPosts(): Promise<SanityPostListItem[]> {
 }
 
 export default async function BlogPage() {
-  const posts = await getPosts();
+  const sanityPosts = await getSanityPosts();
+
+  const posts: BlogListItem[] =
+    sanityPosts.length > 0
+      ? sanityPosts.map((p) => ({
+          slug: p.slug.current,
+          title: p.title,
+          excerpt: p.excerpt,
+          category: p.categories?.[0],
+          publishedAt: p.publishedAt,
+          author: p.author?.name,
+        }))
+      : blogSeed.map((p) => ({
+          slug: p.slug,
+          title: p.title,
+          excerpt: p.excerpt,
+          category: p.category,
+          publishedAt: p.publishedAt,
+        }));
 
   return (
     <>
-      <section className="section-pad bg-[var(--color-paper)]">
-        <div className="container-page max-w-2xl text-center">
-          <h1 className="font-display text-[var(--fs-h1)] font-bold text-[var(--color-navy-700)]">
-            Health &amp; Recovery Insights
-          </h1>
-          <p className="mt-4 text-[var(--color-ink-600)]">
-            Practical, evidence-based articles on physiotherapy, injury prevention, and movement
-            health &mdash; from the Mediplex team.
-          </p>
-        </div>
-      </section>
+      <PageHero
+        eyebrow="The Journal"
+        title="Recovery & movement insights"
+        lede="Practical, evidence-based articles on physiotherapy, injury prevention, and movement health from the DocFit team."
+      />
 
       <section className="section-pad bg-white">
         <div className="container-page">
-          {posts.length === 0 ? (
-            <div className="mx-auto max-w-md rounded-[var(--radius-lg)] bg-[var(--color-paper)] p-10 text-center">
-              <h2 className="text-[var(--fs-h3)] font-bold text-[var(--color-navy-700)]">
-                New articles coming soon
-              </h2>
-              <p className="mt-2 text-sm text-[var(--color-ink-600)]">
-                {sanityConfigured
-                  ? "No posts have been published yet. Check back soon."
-                  : "Connect a Sanity project (see .env.example) to start publishing articles."}
-              </p>
-            </div>
-          ) : (
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {posts.map((post) => (
-                <PostCard key={post._id} post={post} />
-              ))}
-            </div>
-          )}
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {posts.map((post, i) => (
+              <div key={post.slug} className="rise-in" style={{ "--d": `${i * 70}ms` } as React.CSSProperties}>
+                <PostCard post={post} />
+              </div>
+            ))}
+          </div>
         </div>
       </section>
     </>

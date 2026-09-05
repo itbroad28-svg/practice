@@ -7,7 +7,7 @@ export default function WhatsAppBubble() {
       target="_blank"
       rel="noopener noreferrer"
       aria-label="Chat with us on WhatsApp"
-      className="whatsapp-bubble fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--color-green-500)] text-white shadow-[var(--shadow-button)] transition-transform hover:scale-105"
+      className="whatsapp-bubble fixed bottom-5 right-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[var(--pine-600)] text-white shadow-[var(--shadow-button)] transition-transform hover:scale-105"
       style={{ bottom: "max(20px, env(safe-area-inset-bottom))" }}
     >
       <svg viewBox="0 0 32 32" width="28" height="28" fill="currentColor" aria-hidden="true">

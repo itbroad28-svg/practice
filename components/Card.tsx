@@ -9,7 +9,7 @@ export default function Card({
 }) {
   return (
     <div
-      className={`overflow-hidden rounded-[var(--radius-lg)] bg-white shadow-[var(--shadow-card)] transition-shadow duration-[var(--dur-normal)] hover:shadow-[var(--shadow-card-hover)] ${className}`}
+      className={`overflow-hidden rounded-[var(--r-card)] bg-white shadow-[var(--shadow-card)] transition-shadow duration-[var(--t-base)] hover:shadow-[var(--shadow-card-hover)] ${className}`}
     >
       {children}
     </div>

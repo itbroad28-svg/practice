@@ -1,185 +1,94 @@
-export type PainRegion =
-  | "neck"
-  | "shoulder"
-  | "back"
-  | "lowerBack"
-  | "knee"
-  | "wrist"
-  | "elbow"
-  | "hip"
-  | "chest"
-  | "full";
-
 export type Service = {
   slug: string;
   name: string;
-  eyebrow: string;
   summary: string;
   description: string;
-  whatToExpect: string[];
-  imageQuery: string;
-  featuredOnHome: boolean;
-  region: PainRegion;
+  forConditions: string[];
+  order: number;
 };
 
 export const services: Service[] = [
   {
-    slug: "musculoskeletal-injuries",
-    name: "Musculoskeletal Injuries",
-    eyebrow: "Injury Recovery",
-    summary: "Recovery from sprains, strains, and fractures.",
+    slug: "chiropractic-manual-therapy",
+    name: "Chiropractic and Manual Therapy Treatment",
+    summary: "Precise hands-on care for the spine and joints.",
     description:
-      "Musculoskeletal injuries affect the muscles, ligaments, tendons, and bones, often causing pain, swelling, and reduced movement. Our therapists combine manual therapy, targeted strengthening, and progressive loading protocols to restore strength and function safely, so you can return to daily activity with confidence.",
-    whatToExpect: ["Personalized assessment", "Hands-on manual therapy", "Progressive strength program"],
-    imageQuery: "physiotherapist treating sprain patient",
-    featuredOnHome: false,
-    region: "wrist",
+      "Adjustments plus soft-tissue work that restore movement and relieve irritated nerves — hands-on, precise, and tailored to how your spine and joints are actually moving.",
+    forConditions: ["Low back pain", "Neck pain", "Sciatica", "Posture issues", "SI / hip pain"],
+    order: 1,
   },
   {
-    slug: "back-neck-pain",
-    name: "Back and Neck Pain",
-    eyebrow: "Spinal Health",
-    summary: "Relief for chronic and acute spinal pain.",
+    slug: "traditional-modern-pain-care",
+    name: "Traditional and Modern Pain Care",
+    summary: "A balanced toolkit for stubborn pain.",
     description:
-      "Back and neck pain can stem from poor posture, muscle strain, or disc-related issues. We use a combination of manual therapy, spinal mobilization, and corrective exercise to relieve pain, improve mobility, and address the root cause rather than just the symptoms.",
-    whatToExpect: ["Postural and movement assessment", "Manual therapy & mobilization", "Home exercise program"],
-    imageQuery: "physiotherapy spine back pain treatment",
-    featuredOnHome: true,
-    region: "lowerBack",
+      "Combines dry needling, cupping and soft-tissue work with electrotherapy and IASTM — pairing time-tested manual technique with modern modalities for pain that hasn't responded to the basics.",
+    forConditions: ["Muscle spasm", "Sciatica", "Frozen shoulder", "Radiculopathy"],
+    order: 2,
   },
   {
-    slug: "arthritis-joint-pain",
-    name: "Arthritis and Joint Pain",
-    eyebrow: "Joint Care",
-    summary: "Managing stiffness and pain for lasting mobility.",
+    slug: "wellness-posture",
+    name: "Wellness and Posture",
+    summary: "Prevention before pain.",
     description:
-      "Arthritis and joint pain can limit independence and daily comfort. Our approach focuses on gentle mobilization, joint-protection strategies, and low-impact strengthening to reduce stiffness, ease pain, and keep you moving.",
-    whatToExpect: ["Joint mobility assessment", "Gentle manual therapy", "Low-impact strengthening plan"],
-    imageQuery: "elderly patient joint mobility physiotherapy",
-    featuredOnHome: true,
-    region: "knee",
+      "A sustainable posture and movement plan that stops daily strain from turning into recurring aches — built around your workstation, habits, and daily load, not a generic handout.",
+    forConditions: ["Posture issues", "Neck pain", "Low back pain"],
+    order: 3,
   },
   {
-    slug: "post-surgical-rehab",
-    name: "Post-Surgical Rehabilitation",
-    eyebrow: "Recovery",
-    summary: "Guided recovery to restore strength after surgery.",
+    slug: "bone-joint-muscle-health",
+    name: "Bone, Joint and Muscle Health",
+    summary: "Targeted strengthening and joint care at every age.",
     description:
-      "Recovering from surgery requires a carefully staged rehabilitation plan. We work closely with your surgical team's protocol to rebuild strength, restore range of motion, and safely progress you back to full function.",
-    whatToExpect: ["Surgeon-protocol aligned plan", "Staged mobility & strength work", "Progress tracking"],
-    imageQuery: "post surgery rehabilitation physical therapy",
-    featuredOnHome: true,
-    region: "hip",
+      "Structured strengthening and joint care for knees, hips, shoulders and spine — progressed carefully so the tissue that's weak gets stronger, not further irritated.",
+    forConditions: ["Knee pain", "Rotator cuff", "SI / hip pain", "Elbow pain"],
+    order: 4,
   },
   {
-    slug: "sports-injuries",
-    name: "Sports Injuries",
-    eyebrow: "Performance & Recovery",
-    summary: "Return to sport stronger and injury-resilient.",
+    slug: "acupuncture-cupping",
+    name: "Acupuncture and Cupping Therapy",
+    summary: "Gentle needling and suction for persistent tension.",
     description:
-      "From ligament sprains to overuse injuries, our sports rehabilitation programs combine hands-on treatment with sport-specific conditioning to get athletes back to peak performance while reducing the risk of re-injury.",
-    whatToExpect: ["Movement & performance screening", "Sport-specific rehab plan", "Return-to-play testing"],
-    imageQuery: "sports injury physiotherapy athlete",
-    featuredOnHome: true,
-    region: "knee",
+      "Gentle needling and suction that relax tight tissue and ease persistent muscle and tendon pain — a calmer, lower-intensity option that still gets results on stubborn spots.",
+    forConditions: ["Muscle spasm", "Frozen shoulder", "Piriformis syndrome", "Sciatica"],
+    order: 5,
   },
   {
-    slug: "stroke-rehabilitation",
-    name: "Stroke Rehabilitation",
-    eyebrow: "Neuro Rehab",
-    summary: "Rebuilding movement, balance, and independence.",
+    slug: "sports-regenerative-therapy",
+    name: "Sports and Regenerative Therapy",
+    summary: "Structured rehab and return-to-sport training.",
     description:
-      "Stroke recovery is a journey that benefits from consistent, specialized neuro-rehabilitation. We use task-specific training, balance retraining, and gait practice to help patients regain function and independence.",
-    whatToExpect: ["Neurological assessment", "Task-specific retraining", "Family/caregiver guidance"],
-    imageQuery: "stroke rehabilitation therapy session",
-    featuredOnHome: true,
-    region: "full",
-  },
-  {
-    slug: "respiratory-conditions",
-    name: "Respiratory Conditions",
-    eyebrow: "Breathing & Lung Health",
-    summary: "Support for asthma, COPD, and breathing difficulty.",
-    description:
-      "Respiratory physiotherapy helps patients with asthma, COPD, and other breathing conditions clear the airway, strengthen respiratory muscles, and improve exercise tolerance through targeted breathing techniques.",
-    whatToExpect: ["Breathing pattern assessment", "Airway clearance techniques", "Graded exercise tolerance plan"],
-    imageQuery: "respiratory physiotherapy breathing exercise",
-    featuredOnHome: false,
-    region: "chest",
-  },
-  {
-    slug: "balance-coordination",
-    name: "Balance and Coordination Issues",
-    eyebrow: "Fall Prevention",
-    summary: "Reducing fall risk and improving stability.",
-    description:
-      "Balance and coordination difficulties increase fall risk, especially in older adults. Our balance-training programs combine strength, proprioception, and gait work to restore confidence in movement.",
-    whatToExpect: ["Balance & fall-risk screening", "Progressive balance training", "Home safety guidance"],
-    imageQuery: "balance training physiotherapy elderly",
-    featuredOnHome: false,
-    region: "full",
-  },
-  {
-    slug: "headaches-migraines",
-    name: "Headaches and Migraines",
-    eyebrow: "Head & Neck",
-    summary: "Addressing the neck and postural roots of headaches.",
-    description:
-      "Many headaches and migraines originate from tension and dysfunction in the neck and upper back. We use manual therapy, postural correction, and targeted exercise to reduce frequency and intensity.",
-    whatToExpect: ["Cervical & postural assessment", "Manual therapy for neck tension", "Ergonomic advice"],
-    imageQuery: "physiotherapy neck headache treatment",
-    featuredOnHome: false,
-    region: "neck",
-  },
-  {
-    slug: "chronic-pain",
-    name: "Chronic Pain",
-    eyebrow: "Pain Management",
-    summary: "A whole-person approach to persistent pain, including fibromyalgia.",
-    description:
-      "Chronic pain conditions such as fibromyalgia need a graded, whole-person approach. We combine gentle manual therapy, pacing strategies, and progressive movement to reduce pain sensitivity and improve quality of life.",
-    whatToExpect: ["Pain & function assessment", "Graded movement therapy", "Self-management strategies"],
-    imageQuery: "chronic pain management physiotherapy",
-    featuredOnHome: true,
-    region: "full",
-  },
-  {
-    slug: "neurological-conditions",
-    name: "Neurological Conditions",
-    eyebrow: "Neuro Rehab",
-    summary: "Specialized care for Parkinson's, MS, and more.",
-    description:
-      "Neurological conditions like Parkinson's disease and multiple sclerosis affect movement, balance, and coordination differently for each patient. Our individualized neuro-rehabilitation plans focus on maintaining function and quality of life.",
-    whatToExpect: ["Individualized neuro assessment", "Function-focused therapy plan", "Ongoing progress reviews"],
-    imageQuery: "neurological rehabilitation therapy patient",
-    featuredOnHome: false,
-    region: "full",
-  },
-  {
-    slug: "soft-tissue-injuries",
-    name: "Soft Tissue Injuries",
-    eyebrow: "Tissue Recovery",
-    summary: "Treating tendinitis, bursitis, and related conditions.",
-    description:
-      "Soft tissue injuries such as tendinitis and bursitis respond well to a combination of manual therapy, targeted loading, and modality-based treatment. We focus on reducing inflammation and restoring pain-free movement.",
-    whatToExpect: ["Tissue-specific assessment", "Manual therapy & modalities", "Graded loading program"],
-    imageQuery: "soft tissue massage therapy treatment",
-    featuredOnHome: false,
-    region: "elbow",
-  },
-  {
-    slug: "postural-alignment",
-    name: "Postural Issues and Alignment",
-    eyebrow: "Posture & Alignment",
-    summary: "Correcting alignment for long-term comfort.",
-    description:
-      "Poor posture and alignment issues often develop gradually and contribute to pain elsewhere in the body. We assess your movement patterns and build a corrective exercise plan to restore healthy alignment.",
-    whatToExpect: ["Full postural assessment", "Corrective exercise plan", "Workstation/lifestyle guidance"],
-    imageQuery: "posture correction physiotherapy exercise",
-    featuredOnHome: false,
-    region: "back",
+      "Structured injury rehab and return-to-sport training that rebuilds strength, control, power and confidence — and lowers the odds you're back in our clinic with the same injury.",
+    forConditions: ["Sports injuries", "ACL rehab", "Post-surgical", "Plantar fasciitis"],
+    order: 6,
   },
 ];
 
 export const getServiceBySlug = (slug: string) => services.find((s) => s.slug === slug);
-export const featuredServices = services.filter((s) => s.featuredOnHome);
+
+/**
+ * Services are Sanity-driven: if a Sanity project is connected and has
+ * published "service" documents, those are used. Otherwise this falls back
+ * to the seed array above, so the site works with zero Sanity setup.
+ */
+export async function getServices(): Promise<Service[]> {
+  const { getSanityClient } = await import("@/lib/sanity/client");
+  const client = getSanityClient();
+  if (!client) return services;
+  try {
+    const docs = await client.fetch<
+      { name: string; slug: { current: string }; summary: string; description: string; forConditions?: string[]; order: number }[]
+    >(`*[_type == "service"] | order(order asc) { name, slug, summary, description, forConditions, order }`);
+    if (!docs || docs.length === 0) return services;
+    return docs.map((d) => ({
+      slug: d.slug.current,
+      name: d.name,
+      summary: d.summary,
+      description: d.description,
+      forConditions: d.forConditions || [],
+      order: d.order,
+    }));
+  } catch {
+    return services;
+  }
+}

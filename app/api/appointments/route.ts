@@ -41,10 +41,10 @@ export async function POST(req: NextRequest) {
   const serviceName = services.find((s) => s.slug === service)?.name || service;
 
   const resendKey = process.env.RESEND_API_KEY;
-  const notifyEmail = process.env.CLINIC_NOTIFY_EMAIL || "dr.arbazkhantastic@gmail.com";
+  const notifyEmail = process.env.CLINIC_NOTIFY_EMAIL;
 
-  if (!resendKey) {
-    console.warn("RESEND_API_KEY not set — appointment logged but no email sent.", {
+  if (!resendKey || !notifyEmail) {
+    console.warn("RESEND_API_KEY or CLINIC_NOTIFY_EMAIL not set — appointment logged but no email sent.", {
       name,
       phone,
       email,
@@ -59,7 +59,7 @@ export async function POST(req: NextRequest) {
   try {
     const resend = new Resend(resendKey);
     await resend.emails.send({
-      from: "Mediplex Appointments <onboarding@resend.dev>",
+      from: "DocFit Appointments <onboarding@resend.dev>",
       to: notifyEmail,
       reply_to: email || undefined,
       subject: `New Appointment Request — ${name}`,

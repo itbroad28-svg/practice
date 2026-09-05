@@ -3,15 +3,16 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { getSanityClient } from "@/lib/sanity/client";
 import { postBySlugQuery, relatedPostsQuery, type SanityPost, type SanityPostListItem } from "@/lib/sanity/queries";
+import { blogSeed, getSeedPostBySlug } from "@/lib/blog-seed";
 import PortableTextRenderer from "@/components/blog/PortableTextRenderer";
-import PostCard from "@/components/blog/PostCard";
+import PostCard, { type BlogListItem } from "@/components/blog/PostCard";
 import PlaceholderImage from "@/components/PlaceholderImage";
 import Button from "@/components/Button";
 import { site } from "@/lib/site";
 
 export const revalidate = 60;
 
-async function getPost(slug: string): Promise<SanityPost | null> {
+async function getSanityPost(slug: string): Promise<SanityPost | null> {
   const client = getSanityClient();
   if (!client) return null;
   try {
@@ -21,7 +22,7 @@ async function getPost(slug: string): Promise<SanityPost | null> {
   }
 }
 
-async function getRelated(slug: string, categories: string[] = []): Promise<SanityPostListItem[]> {
+async function getSanityRelated(slug: string, categories: string[] = []): Promise<SanityPostListItem[]> {
   const client = getSanityClient();
   if (!client) return [];
   try {
@@ -37,54 +38,77 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const post = await getPost(slug);
-  if (!post) return {};
+  const sanityPost = await getSanityPost(slug);
+  const seedPost = getSeedPostBySlug(slug);
+  const title = sanityPost?.title || seedPost?.title;
+  const description = sanityPost?.seoDescription || seedPost?.excerpt || title;
+  if (!title) return {};
   return {
-    title: post.seoTitle || post.title,
-    description: post.seoDescription || post.title,
+    title,
+    description,
     alternates: { canonical: `/blog/${slug}` },
-    openGraph: {
-      title: post.seoTitle || post.title,
-      description: post.seoDescription || post.title,
-      type: "article",
-    },
+    openGraph: { title, description, type: "article" },
   };
 }
 
 export default async function BlogPostPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const post = await getPost(slug);
-  if (!post) notFound();
+  const sanityPost = await getSanityPost(slug);
+  const seedPost = !sanityPost ? getSeedPostBySlug(slug) : null;
 
-  const related = await getRelated(slug, post.categories);
-  const date = post.publishedAt
-    ? new Date(post.publishedAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
+  if (!sanityPost && !seedPost) notFound();
+
+  const title = sanityPost?.title || seedPost!.title;
+  const publishedAt = sanityPost?.publishedAt || seedPost!.publishedAt;
+  const date = publishedAt
+    ? new Date(publishedAt).toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })
     : "";
   const shareUrl = `${site.url}/blog/${slug}`;
 
+  let related: BlogListItem[] = [];
+  if (sanityPost) {
+    const items = await getSanityRelated(slug, sanityPost.categories);
+    related = items.map((p) => ({
+      slug: p.slug.current,
+      title: p.title,
+      excerpt: p.excerpt,
+      category: p.categories?.[0],
+      publishedAt: p.publishedAt,
+    }));
+  } else if (seedPost) {
+    related = blogSeed
+      .filter((p) => p.slug !== slug)
+      .slice(0, 3)
+      .map((p) => ({ slug: p.slug, title: p.title, excerpt: p.excerpt, category: p.category, publishedAt: p.publishedAt }));
+  }
+
   return (
     <article>
-      <PlaceholderImage label={post.title} tone="mixed" className="h-[40vh] w-full" />
+      <PlaceholderImage label={title} tone="mixed" className="h-[40vh] w-full" />
 
       <div className="container-page max-w-3xl py-12">
-        <h1 className="font-display text-[var(--fs-h1)] font-bold text-[var(--color-navy-700)]">
-          {post.title}
-        </h1>
-        <div className="mt-4 flex items-center gap-3 text-sm text-[var(--color-ink-600)]">
-          <span>{post.author?.name || "Mediplex Team"}</span>
+        <h1 className="font-display text-[var(--fs-h1)] font-bold text-[var(--pine-800)]">{title}</h1>
+        <div className="mt-4 flex items-center gap-3 text-sm text-[var(--muted)]">
+          <span>{sanityPost?.author?.name || "DocFit Team"}</span>
           <span>&middot;</span>
           <span>{date}</span>
         </div>
 
-        {Array.isArray(post.body) && <PortableTextRenderer value={post.body} />}
+        {sanityPost && Array.isArray(sanityPost.body) && <PortableTextRenderer value={sanityPost.body} />}
+        {seedPost &&
+          seedPost.body.map((para, i) => (
+            <p key={i} className="mt-4 text-[var(--fs-body)] leading-[var(--lh-relaxed)] text-[var(--ink)]">
+              {para}
+            </p>
+          ))}
 
-        <div className="mt-10 flex items-center gap-3 border-t border-[var(--color-line)] pt-6">
-          <span className="text-sm font-semibold text-[var(--color-ink-600)]">Share:</span>
+        <div className="mt-10 flex items-center gap-3 border-t border-[var(--line)] pt-6">
+          <span className="text-sm font-semibold text-[var(--muted)]">Share:</span>
           <a
-            href={`https://wa.me/?text=${encodeURIComponent(post.title + " " + shareUrl)}`}
+            href={`https://wa.me/?text=${encodeURIComponent(title + " " + shareUrl)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm text-[var(--color-green-600)] hover:underline"
+            className="text-sm text-[var(--clay-600)] hover:underline"
           >
             WhatsApp
           </a>
@@ -92,7 +116,7 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
             href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(shareUrl)}`}
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm text-[var(--color-green-600)] hover:underline"
+            className="text-sm text-[var(--clay-600)] hover:underline"
           >
             Facebook
           </a>
@@ -100,25 +124,23 @@ export default async function BlogPostPage({ params }: { params: Promise<{ slug:
       </div>
 
       {related.length > 0 && (
-        <section className="section-pad bg-[var(--color-paper)]">
+        <section className="section-pad bg-[var(--bone)]">
           <div className="container-page">
-            <h2 className="font-display text-[var(--fs-h2)] font-bold text-[var(--color-navy-700)]">
-              Related Articles
-            </h2>
+            <h2 className="font-display text-[var(--fs-h2)] font-bold text-[var(--pine-800)]">Related Articles</h2>
             <div className="mt-8 grid gap-6 sm:grid-cols-3">
               {related.map((p) => (
-                <PostCard key={p.slug.current} post={p as SanityPostListItem} />
+                <PostCard key={p.slug} post={p} />
               ))}
             </div>
           </div>
         </section>
       )}
 
-      <section className="bg-[var(--color-navy-900)] py-16 text-center text-white">
+      <section className="bg-[var(--pine-900)] py-16 text-center text-white">
         <div className="container-page">
           <h2 className="font-display text-[var(--fs-h2)] font-bold">Ready to book an appointment?</h2>
           <div className="mt-6">
-            <Button href="/contact" variant="primary">
+            <Button href="/contact" variant="primary" className="!bg-[var(--clay-500)] !text-[var(--pine-900)] hover:!bg-[var(--clay-600)]">
               Book Now
             </Button>
           </div>
