@@ -1,81 +1,113 @@
-# Mediplex Health Care Centre — Website
+# AutoCommerce — AI Ecommerce Automation Platform
 
-A cinematic, 3D-style Next.js website for Mediplex Health Care Centre, a physiotherapy &
-rehabilitation clinic in Rawalpindi, Pakistan.
+A full-stack, admin + storefront ecommerce platform: AI product hunting, bilingual (Urdu + English)
+ad-script generation, voice-over + FFmpeg video rendering, TikTok/Facebook/Instagram publishing, and a
+complete customer storefront with Cash on Delivery checkout — all in one Next.js app.
 
-## Stack
+Runs **fully in demo mode with zero configuration** (no API keys, no external services, no database
+server). Add the optional environment variables below to swap in real AI/social integrations.
 
-- Next.js 16 (App Router) + TypeScript
-- Tailwind CSS v4 (CSS-first theme, design tokens in `app/globals.css`)
-- Framer Motion (header/menu transitions) + a custom `requestAnimationFrame` scroll engine for the
-  homepage cinematic hero (`components/CinematicHero.tsx`)
-- Sanity.io for the blog (via `next-sanity` / `@sanity/client`) — the site works with **zero Sanity
-  setup** (the blog shows a graceful empty state until you connect a project)
-- Resend for appointment email notifications (optional — the API route logs to the console if no key
-  is set)
-
-## Getting started
+## Quick start
 
 ```bash
 npm install
-cp .env.example .env.local
 npm run dev
 ```
 
-Visit http://localhost:3000.
+Visit **http://localhost:3000** for the storefront and **http://localhost:3000/admin/login** for the
+admin panel.
 
-The site runs and is fully navigable with **no environment variables set**. The blog will show an
-empty state, and appointment submissions will succeed but only log to the server console instead of
-emailing, until you configure the variables below.
+**Demo admin login:**
+- Email: `broadtelemarketing@gmail.com`
+- Password: `admin123`
 
-## Environment variables (`.env.local`)
+(Change these via `SEED_ADMIN_EMAIL` / `SEED_ADMIN_PASSWORD` in `.env.local` — they only take effect the
+very first time the database is created. Change your password anytime from **Admin → Settings**.)
 
-| Variable | Required | Purpose |
+## What's included
+
+### Admin panel (`/admin`)
+- **Dashboard** — animated KPI cards, sales/orders charts, AI hunting + video pipeline + social publishing widgets, live system status
+- **AI Product Hunting** — scores every product on margin, sell-through velocity, rating, and trend signal; surfaces winning products with potential profit
+- **Products** — full CRUD, categories, pricing, stock, specs, tags
+- **Categories** — CRUD with icon picker
+- **Orders** — status pipeline (Pending → Confirmed → Processing → Shipped → Delivered), timeline, customer + payment info
+- **Customers** — profiles with order history and lifetime spend
+- **Payments** — transaction ledger (COD / Card / Easypaisa)
+- **Supplier Logs** — supplier/markaz directory with restock/delay/quality log entries
+- **Video Automation** — per-product pipeline: AI script (Urdu + English) → AI voice-over → media → **real FFmpeg rendering** → ready to publish, with live animated progress
+- **Social Publishing** — connect TikTok/Facebook/Instagram accounts, publish or schedule rendered videos, post history
+- **Marketing** — active deals, AI-suggested campaigns, quick links
+- **Analytics & Reports** — revenue/profit trends, orders-by-status, top products
+- **Settings** — store config, payment method toggles, password change, integration status
+- **System Monitor** — live process stats + service health (ffmpeg, AI keys, social credentials)
+
+### Storefront (`/`)
+Home (animated 3D hero), product listing with filters, product detail, cart, checkout (COD / Stripe-style
+card / Easypaisa), order tracking, about/contact.
+
+## How the AI/automation pipeline works
+
+| Stage | Default (no keys) | With API key |
 |---|---|---|
-| `NEXT_PUBLIC_SANITY_PROJECT_ID` | For blog | Sanity project ID |
-| `NEXT_PUBLIC_SANITY_DATASET` | For blog | Defaults to `production` |
-| `SANITY_API_TOKEN` | Optional | Only needed for authenticated/preview reads |
-| `SANITY_REVALIDATE_SECRET` | Optional | Shared secret for the `/api/revalidate` webhook |
-| `RESEND_API_KEY` | For appointment emails | From resend.com |
-| `CLINIC_NOTIFY_EMAIL` | Optional | Defaults to `dr.arbazkhantastic@gmail.com` |
-| `NEXT_PUBLIC_SITE_URL` | Recommended | Used for metadata, sitemap, JSON-LD |
+| **Product scoring** | Deterministic margin/velocity/rating formula — always real, no key needed | — |
+| **Script generation** | Bilingual Roman-Urdu + English template generator | Set `ANTHROPIC_API_KEY` to generate scripts with Claude |
+| **Voice-over** | Skipped — video renders with captions only | Set `ELEVENLABS_API_KEY` (+ optional `ELEVENLABS_VOICE_ID`) for real TTS |
+| **Video rendering** | Real `ffmpeg` command (solid-color scenes + `drawtext` overlays, concatenated, vertical 1080×1920) — runs for real if `ffmpeg` is installed on the host; otherwise the pipeline completes in a clearly-labeled demo mode | Install `ffmpeg` on the server |
+| **Social publishing** | Connecting an account succeeds instantly (demo mode); publishing marks the post as published without a real API call | Set `FACEBOOK_APP_ID`/`FACEBOOK_APP_SECRET` (covers Facebook + Instagram via the Graph API) and/or `TIKTOK_CLIENT_KEY`/`TIKTOK_CLIENT_SECRET` for real OAuth + publishing |
 
-## Setting up the Sanity blog (optional)
+Check **Admin → Settings → Integrations** or **Admin → System Monitor** at any time to see which
+integrations are live vs. running in demo mode.
 
-The Sanity Studio lives in its own mini-workspace at `sanity/` so it never bloats the main site
-bundle.
+## Environment variables
 
-```bash
-cd sanity
-npm install
-npx sanity login
-npx sanity init   # or manually set SANITY_STUDIO_PROJECT_ID / SANITY_STUDIO_DATASET
-npm run dev       # opens the Studio at localhost:3333
-```
+Copy `.env.example` to `.env.local` and fill in whichever you want — see that file for the full list and
+descriptions (session secret, seeded admin login, Claude/ElevenLabs/Facebook/TikTok keys, site URL).
 
-Once you have a project ID, put it in the main app's `.env.local` as
-`NEXT_PUBLIC_SANITY_PROJECT_ID` and posts will appear on `/blog` automatically (ISR revalidates every
-60 seconds; wire the `/api/revalidate` route as a Sanity webhook for instant updates).
+## Tech stack
 
-## Replacing placeholder imagery
+- **Next.js 16** (App Router, Turbopack, Proxy) + **React 19** + **TypeScript**
+- **Tailwind CSS v4** (CSS-first theme, light/dark mode)
+- **Framer Motion** for animation (stat counters, page/pipeline transitions, 3D hero tilt)
+- Hand-rolled SVG charts (line/bar/donut) — no charting dependency
+- **bcryptjs** for password hashing, HMAC-signed session cookies (no auth library dependency)
+- **zod** for API input validation
+- Node's built-in `child_process` for FFmpeg video rendering (no `fluent-ffmpeg` dependency)
 
-No real photos were supplied with this build, so every image slot uses a branded
-navy/green gradient placeholder (`components/PlaceholderImage.tsx`) labeled with the intended photo
-subject (e.g. "physiotherapist treating sprain patient"). Drop real photos into `public/` and swap
-the `PlaceholderImage` usages for `next/image` once photography is available — the suggested search
-term for each service image is listed in `lib/services.ts`.
+## Data storage
 
-The logo at `public/brand/logo.svg` is a redrawn approximation of the supplied Mediplex logo. Replace
-it with the client's original artwork (both `/public/brand/logo.svg` and `/app/icon.svg`) when
-available.
+There's no external database to set up. Data lives in a JSON file at `.data/db.json`, created and seeded
+automatically on first run (gitignored). This keeps the project runnable anywhere with zero setup, but:
+
+- It's **not safe for concurrent multi-instance/serverless deployments** (e.g. Vercel) — each instance
+  would have its own copy. It's ideal for a single long-running Node server (a VPS, a container, `next
+  start` on one machine) or purely for local development/demoing.
+- To go to production, swap the functions in `lib/db/repo.ts` for calls to a real database (Postgres +
+  Prisma/Drizzle is a natural fit) — the rest of the app (API routes, pages) only imports from that file,
+  so the storage engine is fully isolated behind one module.
+- Rendered videos and voice-overs are written to `public/generated/` (also gitignored) — swap for an
+  S3-compatible bucket in production (see `lib/video/ffmpeg.ts` and `lib/ai/voice.ts`).
 
 ## Project structure
 
 ```
-app/            Routes (App Router): home, services, about, blog, contact, API routes
-components/     Shared UI + the cinematic hero engine
-lib/            Design/data: services list, site config, Sanity client, motion helpers
-sanity/         Standalone Sanity Studio workspace (schemas + config)
+app/
+  admin/(dashboard)/   Admin panel pages (protected)
+  admin/login/         Admin login (public)
+  (storefront)/        Customer-facing site
+  api/                 REST route handlers (products, orders, ai, video, social, ...)
+components/
+  admin/               Sidebar, topbar, stat cards, data table, pipeline stepper, per-feature managers
+  storefront/           Header, footer, product card, cart drawer, 3D hero
+  charts/               Line/Bar/Donut chart primitives (SVG + Framer Motion)
+  ui/                    Shared primitives (Button, Input, Modal, Toast, ProductImage placeholder, ...)
+lib/
+  db/                   Types, seed data, JSON-file store, repository functions
+  ai/                    Product scoring, script generation, voice-over
+  video/                 FFmpeg rendering pipeline
+  social/                OAuth URL builders, token exchange, publish calls
+  auth/                  Session cookies (HMAC-signed, no external auth library)
+proxy.ts                 Optimistic auth redirect for /admin/*
 ```
 
 ## Build
@@ -87,7 +119,8 @@ npm start
 
 ## Notes on scope
 
-- Blog pagination: not implemented (all posts render on `/blog`); trivial to add a "Load more"
-  client wrapper once the dataset grows past ~9 posts.
-- Hero background "video" is a placeholder graphic — swap in a real muted looping clip in
-  `components/CinematicHero.tsx` (Scene 1) when footage is available.
+- Product photography is replaced with deterministic gradient placeholders (`components/ui/ProductImage.tsx`) labeled by product name — swap in real photos by rendering an `<img>`/`next/image` instead once you have product assets.
+- TikTok's Content Posting API requires an approved developer app and a resumable upload flow beyond a
+  single API call — publishing to TikTok always runs in demo mode until that's wired up; Facebook and
+  Instagram publish for real once Graph API credentials are configured.
+- Guest checkout only — no customer accounts/login, matching most COD-first storefronts in this market. Orders are looked up by order number on the Track Order page.

@@ -1,27 +1,19 @@
 import type { MetadataRoute } from "next";
-import { getSanityClient } from "@/lib/sanity/client";
-import { allSlugsQuery } from "@/lib/sanity/queries";
-import { site } from "@/lib/site";
+import { listProducts } from "@/lib/db/repo";
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const staticRoutes = ["", "/services", "/about", "/blog", "/contact"].map((path) => ({
-    url: `${site.url}${path}`,
-    lastModified: new Date(),
-  }));
+export default function sitemap(): MetadataRoute.Sitemap {
+  const base = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
+  const products = listProducts({ status: "active" });
 
-  const client = getSanityClient();
-  let blogRoutes: MetadataRoute.Sitemap = [];
-  if (client) {
-    try {
-      const slugs: string[] = await client.fetch(allSlugsQuery);
-      blogRoutes = slugs.map((slug) => ({
-        url: `${site.url}/blog/${slug}`,
-        lastModified: new Date(),
-      }));
-    } catch {
-      blogRoutes = [];
-    }
-  }
-
-  return [...staticRoutes, ...blogRoutes];
+  return [
+    { url: base, changeFrequency: "daily", priority: 1 },
+    { url: `${base}/products`, changeFrequency: "daily", priority: 0.9 },
+    { url: `${base}/track-order`, changeFrequency: "monthly", priority: 0.3 },
+    ...products.map((p) => ({
+      url: `${base}/products/${p.slug}`,
+      lastModified: p.updatedAt,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    })),
+  ];
 }
