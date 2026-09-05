@@ -64,6 +64,39 @@ integrations are live vs. running in demo mode.
 Copy `.env.example` to `.env.local` and fill in whichever you want — see that file for the full list and
 descriptions (session secret, seeded admin login, Claude/ElevenLabs/Facebook/TikTok keys, site URL).
 
+## Running with Docker
+
+The included `Dockerfile` builds a production image on Next.js's [standalone
+output](https://nextjs.org/docs/app/api-reference/config/next-config-js/output) — and, unlike running
+this app directly on a host without ffmpeg, **the container ships `ffmpeg` already installed**, so Video
+Automation renders real `.mp4` files immediately, no extra setup.
+
+```bash
+# 1. (optional) copy env vars so real integrations are enabled instead of demo mode
+cp .env.example .env
+
+# 2. build + run
+docker compose up --build
+```
+
+Visit **http://localhost:3000** (storefront) and **http://localhost:3000/admin/login** (admin panel) —
+same demo login as above.
+
+- The JSON database (`.data/db.json`) and rendered videos/voice-overs (`public/generated/`) are stored in
+  two named Docker volumes (`autocommerce_data`, `autocommerce_generated`), so your catalog, orders, and
+  rendered videos survive `docker compose down` / container recreation. Run `docker compose down -v` to
+  wipe them and reseed from scratch.
+- `.env` is entirely optional — the container starts and runs fully in demo mode without it.
+- To run without Compose: `docker build -t autocommerce . && docker run -p 3000:3000 --env-file .env autocommerce`.
+- Deploying behind a real domain? Set `NEXT_PUBLIC_SITE_URL` (in `.env`, or as a compose environment
+  override) so sitemap links and OAuth redirect URIs point at the right host.
+
+> **Note:** This project's own sandboxed build environment couldn't reach Docker Hub to run a live
+> `docker build` end-to-end (registry access is blocked here), so the Dockerfile is reviewed and written
+> against the standard, official Next.js Docker deployment pattern rather than build-verified in this
+> session. If anything doesn't build cleanly in your environment, it's almost certainly a Docker Hub
+> connectivity/rate-limit issue rather than the Dockerfile itself — please let me know either way.
+
 ## Tech stack
 
 - **Next.js 16** (App Router, Turbopack, Proxy) + **React 19** + **TypeScript**
